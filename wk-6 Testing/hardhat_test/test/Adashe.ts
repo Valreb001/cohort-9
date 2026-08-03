@@ -43,7 +43,7 @@ describe("Deployment Successful", function () {
     });
 });
 
-describe.only("Registering a new member", function () {
+describe("Registering a new member", function () {
     it("Should register a new member", async function () {
        await adashe.connect(addr1).registerForAdashe("John Doe");
        expect(await adashe.noOfPeople()).to.equal(1);
@@ -75,5 +75,47 @@ describe.only("Registering a new member", function () {
         await expect(adashe.connect(addr4).registerForAdashe("Jack Doe")).to.be.revertedWith("AdasheFull");
     });
 });
-    
+
+describe("Contributing to the adashe", function () {
+    beforeEach(async function () {
+        await adashe.connect(addr1).registerForAdashe("John Doe");
+        await adashe.connect(addr2).registerForAdashe("Jane Doe");
+        await adashe.connect(addr3).registerForAdashe("Jim Doe");
+    });
+
+    it("Should accept a valid contribution", async function () {
+        await adashe.connect(addr1).contribute({ value: amountPerHead });
+        const member1 = await adashe.getAdasheMember(1);
+        expect(member1.hasPaid).to.equal(true);
+    });
+
+    it("Should revert when the amount is wrong", async function () {
+        await expect(
+            adashe.connect(addr1).contribute({ value: 1 })
+        ).to.be.revertedWithCustomError(adashe, "InvalidAmount");
+    });
+
+    it("Should revert when the caller is not registered", async function () {
+        await expect(
+            adashe.connect(addr4).contribute({ value: amountPerHead })
+        ).to.be.revertedWithCustomError(adashe, "NotRegistered");
+    });
+});
+
+describe("Getting an Adashe member", function () {
+    it("Should return the correct member details", async function () {
+        await adashe.connect(addr1).registerForAdashe("John Doe");
+
+        const member1 = await adashe.getAdasheMember(1);
+        expect(member1.name).to.equal("John Doe");
+        expect(member1.addr).to.equal(addr1.address);
+    });
+
+    it("Should revert for an invalid person id", async function () {
+        await expect(
+            adashe.getAdasheMember(0)
+        ).to.be.revertedWithCustomError(adashe, "InvalidPersonId");
+    });
+});
+
 });
