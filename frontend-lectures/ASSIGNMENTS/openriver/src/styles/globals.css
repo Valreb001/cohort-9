@@ -1,0 +1,26 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: var(--font-inter);
+  --font-display: var(--font-sora);
+
+  --color-river-50: #eefaff;
+  --color-river-100: #d9f3ff;
+  --color-river-200: #b8e9ff;
+  --color-river-300: #84dbff;
+  --color-river-400: #49c4ff;
+  --color-river-500: #1fa6ff;
+  --color-river-600: #0d84e6;
+  --color-river-700: #0c68b4;
+  --color-river-800: #115492;
+  --color-river-900: #14477a;
+  --color-river-950: #0c2c50;
+}
+
+html {
+  color-scheme: light dark;
+}
+
+::selection {
+  background-color: color-mix(in srgb, var(--color-river-500) 40%, transparent);
+}
